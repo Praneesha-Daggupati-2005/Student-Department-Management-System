@@ -14,8 +14,13 @@
 - Department table displayed the created department and student count.
 - Student registration loaded the active department dropdown dynamically.
 - Student creation persisted and appeared in the student table.
-- Dashboard refreshed from 0 to 1 department and 1 active student.
-- Screenshots captured for dashboard, departments, students and registration form.
+- Dashboard refreshed with live department and student totals.
+- Final screenshots are stored in `screenshots/`:
+  - `01-dashboard.png` — dynamic dashboard and KPI cards
+  - `02-department-list.png` — department table and CRUD controls
+  - `03-add-department.png` — complete department form
+  - `04-student-list.png` — populated student table and status badges
+  - `05-student-search.png` — student search workflow
 
 ## Schema verification
 
