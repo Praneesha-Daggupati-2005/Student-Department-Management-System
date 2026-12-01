@@ -1,0 +1,14 @@
+Student & Department Management System Submission Checklist
+
+[ ] Both projects and source folders included
+[ ] Migration files included
+[ ] requirements.txt files included
+[ ] .env.example files included
+[ ] .env real credentials excluded
+[ ] Postman collection included
+[ ] Screenshots included
+[ ] READMEs included
+[ ] ZIP filename includes project name
+[ ] Repository URL obtained
+[ ] Final commit ID obtained
+[ ] ZIP uploaded to Lumen LMS before 2026-12-03 9:00 AM
