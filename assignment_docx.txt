@@ -1,0 +1,8 @@
+Instructions:
+This is a graded practical application development assignment.
+Participants must complete the application as per the requirements provided in the assignment document.
+The completed project must be uploaded to their Git repository, following the required branching strategy, commits, and final merge to the main branch.
+Participants must submit their Git Repository URL and Final Commit ID.
+Additionally, participants have to upload both the API and Client projects together as a single ZIP file in Lumen LMS.
+The submission deadline is Thursday, 3rd December, at 9:00 AM. 
+Please note that the submission window is closed strictly at the deadline and is not extended.

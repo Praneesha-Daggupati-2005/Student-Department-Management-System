@@ -1,0 +1,247 @@
+Student & Department Management System — Concise Requirements Page 1
+FULL-STACK DJANGO DEVELOPMENT
+Student & Department
+Management System
+Concise Project Requirements & Assessment Specification
+Area Required technology / approach
+Backend Python, Django 6.x and Django REST Framework
+Database MySQL only (database: student_management_db)
+Client Separate Django client project using HTML, CSS and JavaScript
+API communication JavaScript Fetch API (as supplied client) OR jQuery AJAX
+Testing Postman and browser-based end-to-end testing
+Objective: Build a working student and department administration system. A Django REST API backed by MySQL manages all
+data; a separate browser client consumes the API for every user-facing operation.
+Version 2.0  Condensed edition  30 November 2026
+Student & Department Management System — Concise Requirements Page 2
+1. Project Overview & Architecture
+Develop a Student and Department Management System that supports department administration, student registration and
+maintenance, department assignment/transfer, search, filtering and dashboard summaries. The project must be delivered as
+two independent Django projects:
+Project Responsibilities Must not do
+1. StudentManagementProject
+(API/backend)
+Django 6.x, DRF, Department and Student apps/models,
+serializers, validation, REST endpoints, MySQL
+connection and migrations.
+Must not render the browser client
+screens.
+2. StudentManagementClient
+(client)
+Django project for page routing and serving templates;
+HTML/CSS/JavaScript screens; calls backend REST APIs
+using Fetch API or jQuery AJAX.
+Must not define Department/Student
+models or connect directly to
+MySQL.
+Data flow: Browser → separate Django client screens → Fetch API / jQuery AJAX → Django REST Framework → serializers
+and business validation → Django ORM → MySQL.
+The API/backend is the single source of truth. Client-side validation improves usability but all important rules must also be
+enforced by the backend and, where appropriate, database constraints.
+Technology stack
+Layer Requirement
+Backend/API Python, Django 6.x, Django REST Framework
+Database MySQL; SQLite is not permitted
+Client Separate Django project, HTML5, CSS3 and JavaScript
+API calls Use Fetch API OR jQuery AJAX consistently
+Testing/tools Postman; MySQL Workbench or equivalent; VS Code or equivalent
+2. Functional Requirements
+Department management
+● Create, list, view, edit and delete departments (deletion is subject to the student-association rule).
+● Search by department name or code; view active and inactive departments.
+● Show the student count for each department. Only active departments may be selected for new admissions or transfers.
+Student management
+● Create, list, view, edit, partially update and delete students.
+● Search by student name or roll number; filter by department and status.
+● Show the associated department and allow transfer to another active department.
+● Represent Active, Inactive and Graduated statuses distinctly; graduated students are not active students.
+Dashboard
+● Show total departments, total students, active students and inactive students.
+● Show department-wise student counts and navigation to department/student management.
+● All dashboard figures must be loaded dynamically from the API, never hardcoded.
+3. Data Model & Business Rules
+Create two backend Django models in separate apps: Department in departments and Student in students. Use Django's
+default primary key or a documented explicit primary key.
+Department model
+Field Suggested type Rules
+department_name CharField(100) Required, unique; trim whitespace
+Student & Department Management System — Concise Requirements Page 3
+Field Suggested type Rules
+department_code CharField(10) Required, unique; uppercase recommended
+description TextField Optional
+hod_name CharField(100) Required
+email EmailField Required, unique, valid email
+contact_number CharField(10) Required, exactly 10 digits
+established_date DateField Required; cannot be in future
+is_active BooleanField Default True
+created_at / updated_at DateTimeField Auto-created / auto-updated
+Student model
+Field Suggested type Rules
+roll_number CharField(20) Required, unique
+first_name / last_name CharField(50) Both required
+email EmailField Required, unique, valid email
+phone_number CharField(10) Required, exactly 10 digits
+date_of_birth DateField Required; not future; age at least 16
+gender CharField with choices Required: Male, Female or Other
+address TextField Required
+admission_date DateField Required; cannot be in future
+course_name CharField(100) Required
+percentage DecimalField Required; between 0 and 100 inclusive
+student_status CharField with choices Active, Inactive or Graduated
+department ForeignKey(Department) Required; existing active department on create/transfer
+created_at / updated_at DateTimeField Auto-created / auto-updated
+Relationship and integrity
+● One Department can have many Students; each Student must belong to exactly one Department.
+● Use ForeignKey(Department, on_delete=models.PROTECT, related_name='students') or an equivalent protective
+implementation.
+● A department with associated students cannot be deleted; return a clear API error.
+● A student may be transferred only to an existing active department. Decide/document how existing students are handled
+when their department is deactivated.
+● Use database constraints for primary keys, unique values, foreign keys and suitable checks (for example percentage range).
+Store phone numbers as text to preserve leading zeroes.
+4. Backend Setup, MySQL & Migrations
+● Create backend project StudentManagementProject and apps departments and students; register both apps and
+rest_framework.
+● Create MySQL database student_management_db and configure Django with the MySQL engine, database name, user,
+password, host and port.
+● Keep credentials in environment variables or an ignored local configuration file; never commit passwords.
+● Generate and apply migrations for both apps. Include migration files in the submission and verify tables, primary keys,
+unique constraints and the Student-to-Department foreign key in MySQL.
+Typical migration commands
+Student & Department Management System — Concise Requirements Page 4
+python manage.py makemigrations
+python manage.py makemigrations departments
+python manage.py makemigrations students
+python manage.py migrate
+5. REST API Requirements
+Implement DRF serializers and API views, generic class-based views or ModelViewSets. Use consistent JSON responses and
+meaningful HTTP status codes.
+Resource Methods and endpoint Expected behavior
+Departments GET /api/departments/ List; support search and active filtering
+Departments GET /api/departments/{id}/ Retrieve one
+Departments POST /api/departments/ Create
+Departments PUT/PATCH /api/departments/{id}/ Update / partial update
+Departments DELETE /api/departments/{id}/ Delete only when no students are linked
+Students GET /api/students/ List; support search and filters
+Students GET /api/students/{id}/ Retrieve one
+Students POST /api/students/ Create
+Students PUT/PATCH /api/students/{id}/ Update / partial update
+Students DELETE /api/students/{id}/ Delete
+Additional API behavior
+● GET /api/departments/{id}/students/ — list students in a department.
+● GET /api/departments/?is_active=true — return active departments for registration/transfer dropdowns.
+● GET /api/students/?search=... — search student name or roll number; GET /api/departments/?search=... — search
+name/code.
+● Support student filters such as ?department=1 and ?status=Active.
+● Expose department student_count and a dashboard summary endpoint, e.g. GET /api/dashboard/summary/.
+● DepartmentSerializer and StudentSerializer must validate all required fields, uniqueness, formats, dates, percentage and
+department eligibility. Handle partial updates correctly and return field-specific errors.
+HTTP status codes
+200 successful retrieval/update; 201 created; 204 deleted; 400 invalid input; 404 not found; 405 unsupported method. Do not
+return 200 for failures or expose stack traces/secrets.
+Student & Department Management System — Concise Requirements Page 5
+6. Separate Client Application & Required Screens
+Create a separate Django client project named StudentManagementClient. It serves the UI pages but has no
+Student/Department models and no MySQL connection. All application data must come from the backend API.
+Screen Required content and behavior
+1. Dashboard Dynamic KPI cards (departments, students, active/inactive students), department-wise student
+counts and quick navigation/actions.
+2. Department list Search by name/code; department table with code, HOD, email, contact, student count and status;
+View/Edit/Delete actions.
+3. Add/Edit Department Form for all department fields; client checks; backend field errors; save/cancel and success/failure
+feedback.
+4. Student list Search by name/roll number; filter by department/status; table with roll number, name, email, phone,
+department, course, percentage, admission date and status; View/Edit/Delete.
+5. Student registration All student fields; department dropdown populated dynamically from active-department API; submit
+via Student POST endpoint.
+6. Student profile/edit Retrieve and display existing student; prepopulate edit form; allow details and department changes;
+handle an existing inactive department clearly.
+Visual design expectations
+● Professional, modern education-administration dashboard; consistent navy/blue/teal palette, typography, spacing and
+reusable components.
+● Sidebar/navigation with active-page indication; clear header; dashboard statistic cards; readable tables and grouped forms.
+● Consistent Add, Save, Cancel, Edit and Delete actions; visible validation, loading, empty, success and error states.
+● Distinct Active, Inactive and Graduated status badges; responsive layout for desktop, tablet and smaller screens.
+● Use external CSS, semantic HTML, accessible labels, keyboard focus states and safe rendering of user-provided data.
+7. Client-to-API Integration
+Choose exactly one approach and use it consistently for all API operations: JavaScript Fetch API OR jQuery AJAX. The
+supplied sample client uses Fetch API; participants may use jQuery AJAX instead if implemented consistently.
+● Support GET, POST, PUT, PATCH and DELETE operations through the REST API.
+● Send JSON with appropriate headers; check HTTP response status and parse response bodies safely.
+● Fetch departments dynamically for dropdowns; never hardcode department names, IDs, students or dashboard totals.
+● Display backend validation messages beside relevant fields; show useful success/failure notifications.
+● Refresh/update the UI after successful operations and handle network errors, missing records and unexpected responses.
+● Configure CORS on the API for the client origin. The client must never access MySQL directly.
+8. Run Configuration & Project Separation
+Component Expected configuration
+API/backend project StudentManagementProject; owns MySQL connection and all models/migrations; run on
+http://127.0.0.1:8000/
+Client project StudentManagementClient; Django page views/templates plus static CSS/JS; no application
+database connection; run on http://127.0.0.1:8001/
+API base URL Configurable in client settings/environment; default example http://127.0.0.1:8000/api
+CORS API allows the client origin http://127.0.0.1:8001 during local development
+Suggested submission layout
+submission/
+■■■ backend/ (manage.py, project settings, departments/, students/, migrations/)
+■■■ client/ (manage.py, client project, portal app, templates/, static/css/, static/js/)
+■■■ postman/ (collection and example requests)
+Student & Department Management System — Concise Requirements Page 6
+■■■ screenshots/
+■■■ README.md
+Both projects must have their own settings, URLs, manage.py, requirements/dependencies and README/run instructions. The
+client must not import backend models or share the backend database.
+9. Testing & Acceptance Criteria
+Test Expected result
+Valid department/student creation Saved successfully; API returns 201 and data persists in MySQL.
+Duplicate name/code/email/roll number Backend rejects duplicates with clear validation errors.
+Invalid email/phone/date/age/percentage Backend rejects malformed email, non-10-digit phone, future dates, age under 16 and
+percentage outside 0–100.
+Inactive department on create/transfer API rejects assignment to inactive department.
+Department deletion with students Deletion is prevented with a clear error.
+Student transfer Student is linked to the selected active department.
+CRUD/search/filter List, retrieve, update, delete, search and filters return correct results.
+Client workflow Dashboard and forms load API data; create/edit/delete actions persist and refresh UI.
+API/network failure Client shows useful error feedback without crashing.
+Acceptance standard: key workflows must work end-to-end from the browser, persist correctly in MySQL and enforce backend
+validation and relationship rules. Test APIs in Postman and test the client in a browser.
+10. Deliverables & Demonstration
+● Complete source code for both independent Django projects, including models, serializers, views, URLs and migration files.
+● MySQL setup instructions (no passwords), dependency files and README with setup, migrate, run and test instructions.
+● Separate client templates/screens, external CSS and JavaScript using the selected API integration method.
+● Postman collection with successful and failure scenarios; screenshots of dashboard, department and student workflows.
+● Demonstrate: project/apps setup; models and constraints; ForeignKey; MySQL connection/migrations; serializers and
+validations; CRUD APIs; Postman tests; client screens; API integration; responsive CSS; end-to-end
+create/view/edit/search/filter/delete.
+11. Evaluation Rubric — 100 Marks
+Component Marks Assessment focus
+Django project and application setup 5 Separate backend setup, apps and configuration
+Model creation and field definitions 10 Correct fields, types, defaults and choices
+Constraints and validations 10 Uniqueness, required fields, dates, numeric and business rules
+Database relationship 5 One-to-Many ForeignKey and protective deletion
+MySQL configuration 5 Working MySQL connection and settings
+Migrations and database verification 5 Migration files, successful migrate and schema
+DRF serializers 10 Serialization and field/object validation
+REST API CRUD operations 15 Correct GET, POST, PUT, PATCH and DELETE
+Filtering, searching and error handling 5 Query parameters, meaningful errors/status codes
+HTML client screens 10 Required screens, forms, tables and navigation
+JavaScript API integration 10 Fetch OR jQuery AJAX, dynamic data and CRUD
+CSS and responsive design 5 Consistency, readability and responsiveness
+Testing and documentation 5 Postman tests, evidence and README
+Student & Department Management System — Concise Requirements Page 7
+Component Marks Assessment focus
+TOTAL 100 Same rubric and standards apply to all participants
+Marking principles
+● Award marks for functionality present in submitted source code and demonstrated behavior—not for features merely
+mentioned in the README.
+● Client-side validation alone does not satisfy backend validation; hardcoded data does not satisfy dynamic API integration.
+● An endpoint that exists but does not work correctly should not receive full marks. Apply the same standards to every
+participant.
+12. Definition of Done
+● Two independent Django projects are submitted; only the backend owns models and MySQL access.
+● Department and Student models, required fields, constraints and One-to-Many relationship work correctly.
+● MySQL schema is created through migrations and verified.
+● DRF CRUD, search, filters, dashboard data and backend validation work.
+● The separate client displays all required screens and communicates only through the API using one selected method.
+● Dynamic dropdowns, notifications, responsive styling, Postman tests, screenshots and README are included.
+Expected outcome: A functional Student and Department Management System in which users can manage departments and
+students, assign and transfer students, search/filter records and view live dashboard summaries. All application data is stored in
+MySQL through the backend API; the separate client has no direct database access.
